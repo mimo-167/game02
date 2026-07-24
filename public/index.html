@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>番茄小农场</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar" aria-label="农场状态">
+        <div>
+          <p class="eyebrow">自律番茄农场</p>
+          <h1>番茄小农场</h1>
+        </div>
+        <div class="resource-row" id="resourceRow"></div>
+      </section>
+
+      <section class="farm-layout">
+        <div class="farm-stage" aria-label="俯视角农场">
+          <div class="grass-noise"></div>
+          <div class="path path-main"></div>
+          <div class="path path-side"></div>
+          <button class="plot plot-a" data-action="field" aria-label="开垦田地"></button>
+          <button class="plot plot-b locked" data-action="tomato" aria-label="种番茄"></button>
+          <button class="hut" data-action="cabin" aria-label="修理小木屋">
+            <span class="roof"></span>
+            <span class="door"></span>
+          </button>
+          <button class="orchard locked" data-action="fox" aria-label="小狐狸请求"></button>
+          <button class="mine locked" data-action="mine" aria-label="矿场"></button>
+          <button class="bakery locked" data-action="bakery" aria-label="烘焙坊">
+            <span></span>
+          </button>
+          <button class="caravan locked" data-action="caravan" aria-label="远方商队"></button>
+          <span class="tree tree-one"></span>
+          <span class="tree tree-two"></span>
+          <span class="tree tree-three"></span>
+          <span class="rock rock-one"></span>
+          <span class="rock rock-two"></span>
+          <span class="fence fence-top"></span>
+          <span class="fence fence-right"></span>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-block">
+            <p class="panel-label">当前目标</p>
+            <h2 id="goalTitle">先开垦第一块田</h2>
+            <p id="goalText">一次只做一件事就很好。让这片草地慢慢变成农场。</p>
+          </div>
+
+          <div class="panel-block active-task" id="activeTaskPanel">
+            <p class="panel-label">等待状态</p>
+            <h2 id="activeTaskTitle">没有进行中的等待</h2>
+            <p id="activeTaskText">选一个小行动，然后把时间留给现实里的自己。</p>
+          </div>
+
+          <div class="action-list" id="actionList"></div>
+        </aside>
+      </section>
+
+      <section class="bottom-grid">
+        <div class="inventory">
+          <div class="section-heading">
+            <h2>背包</h2>
+            <button class="ghost-button" id="resetButton">重置</button>
+          </div>
+          <div class="inventory-grid" id="inventoryGrid"></div>
+        </div>
+
+        <div class="story">
+          <div class="section-heading">
+            <h2>农场来信</h2>
+          </div>
+          <div id="storyLog" class="story-log"></div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="confirmDialog" class="soft-dialog">
+      <form method="dialog">
+        <p class="panel-label">开始等待</p>
+        <h2 id="confirmTitle"></h2>
+        <p id="confirmText"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-button">先不做</button>
+          <button value="start" class="primary-button">开始等待</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="waitDialog" class="wait-dialog">
+      <div class="wait-scene" id="waitScene">
+        <div class="seedling">
+          <span></span>
+        </div>
+      </div>
+      <p class="panel-label">正在等待</p>
+      <h2 id="waitTitle"></h2>
+      <p id="waitHint"></p>
+      <div class="progress-shell">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <p class="time-left" id="timeLeft"></p>
+      <div class="dialog-actions">
+        <button id="pauseButton" class="ghost-button">暂时离开</button>
+        <button id="stayButton" class="primary-button">继续等待</button>
+      </div>
+    </dialog>
+
+    <dialog id="harvestDialog" class="soft-dialog">
+      <form method="dialog">
+        <p class="panel-label">等待完成</p>
+        <h2 id="harvestTitle"></h2>
+        <div id="harvestItems" class="harvest-items"></div>
+        <p id="harvestText"></p>
+        <div class="dialog-actions">
+          <button value="ok" class="primary-button">回到农场</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
