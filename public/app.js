@@ -1,271 +1,214 @@
-const STORAGE_KEY = "slow-farm-save-v4";
+const STORAGE_KEY = "slow-farm-save-v5";
+const LEGACY_STORAGE_KEY = "slow-farm-save-v4";
+const WORLD_WIDTH = 2200;
+const WORLD_HEIGHT = 1467;
 
 const ITEMS = {
-  coins: { name: "金币", icon: "circle-dollar-sign", use: "购买种子和交换物资" },
-  seed: { name: "普通种子", icon: "bean", use: "种植新的作物" },
-  wood: { name: "木材", icon: "trees", use: "修理小屋与建设工坊" },
-  tomato: { name: "番茄", icon: "apple", use: "烹饪、交易和居民请求" },
-  flower: { name: "风铃花", icon: "flower-2", use: "装饰农场或赠送朋友" },
-  ore: { name: "矿石", icon: "gem", use: "打造工具与升级设施" },
-  chestnut: { name: "栗子", icon: "nut", use: "烘焙栗子蛋糕" },
-  cake: { name: "栗子蛋糕", icon: "cake-slice", use: "推进小狐狸的故事" },
-  map: { name: "地图碎片", icon: "map", use: "解锁远方的新区域" },
-  furniture: { name: "异域家具", icon: "armchair", use: "装饰小屋" }
+  coins: { name: "金币", icon: "circle-dollar-sign", use: "购买种子与交换材料" },
+  wood: { name: "木材", icon: "trees", use: "建造新的农场设施" },
+  radishSeed: { name: "萝卜种子", icon: "bean", use: "种植脆甜萝卜" },
+  tomatoSeed: { name: "番茄种子", icon: "bean", use: "种植红番茄" },
+  wheatSeed: { name: "小麦种子", icon: "wheat", use: "种植金色小麦" },
+  radish: { name: "萝卜", icon: "carrot", use: "烹饪或交给商队" },
+  tomato: { name: "番茄", icon: "apple", use: "烹饪、交易或居民请求" },
+  wheat: { name: "小麦", icon: "wheat", use: "在烘焙坊制作面包" }
 };
 
-const TASKS = {
-  field: {
-    title: "开垦第一块田",
-    mapTitle: "小田正在松土",
-    description: "把草根轻轻翻开，让第一块土地准备好迎接种子。",
-    guide: "泥土正在变得松软。你也可以去完成手边那件小事。",
-    minutes: 30,
-    demoSeconds: 30,
-    icon: "shovel",
-    visual: "field",
-    once: true,
-    unlockAt: 0,
-    requires: [],
-    cost: {},
-    rewards: { seed: 1, coins: 2 },
-    harvestTitle: "第一块田准备好了",
-    harvestCopy: "泥土松松的，闻起来有一点温暖。这里可以种下新的东西了。"
+const CROPS = {
+  radish: {
+    name: "白萝卜",
+    icon: "carrot",
+    seed: "radishSeed",
+    plantMinutes: 30,
+    matureMs: 2 * 60 * 60 * 1000,
+    matureLabel: "2 小时成熟",
+    harvestMinutes: 30,
+    color: "radish",
+    rewards: { radish: 4, radishSeed: 1, coins: 3 }
   },
   tomato: {
-    title: "种下一株番茄",
-    mapTitle: "番茄苗正在长大",
-    description: "给小苗浇水，留一段安静的时间让它扎根。",
-    guide: "小叶片正慢慢舒展开。今天只做一件事也很好。",
-    minutes: 30,
-    demoSeconds: 35,
-    icon: "sprout",
-    visual: "plant",
-    once: false,
-    unlockAt: 1,
-    requires: ["field"],
-    cost: { seed: 1 },
-    rewards: { tomato: 3, seed: 1 },
-    bonus: [{ item: "flower", chance: 0.35, amount: 1 }],
-    harvestTitle: "番茄红了",
-    harvestCopy: "叶子上还挂着一点水光。收下的番茄可以烹饪，也可以留给朋友。"
+    name: "红番茄",
+    icon: "apple",
+    seed: "tomatoSeed",
+    plantMinutes: 45,
+    matureMs: 4 * 60 * 60 * 1000,
+    matureLabel: "4 小时成熟",
+    harvestMinutes: 30,
+    color: "tomato",
+    rewards: { tomato: 5, tomatoSeed: 1, coins: 5 }
   },
-  cabin: {
-    title: "修好小木屋门口",
-    mapTitle: "木屋正在被修好",
-    description: "换掉松动的木板，再为门前留一盏温暖的小灯。",
-    guide: "木槌轻轻落下。你也可以慢慢整理自己的小角落。",
-    minutes: 45,
-    demoSeconds: 45,
-    icon: "hammer",
-    visual: "cabin",
-    once: true,
-    unlockAt: 2,
-    requires: ["field"],
-    cost: { wood: 2 },
-    rewards: { coins: 5 },
-    harvestTitle: "门口的灯亮起来了",
-    harvestCopy: "旧木板有了新的颜色。以后回到这里，会先看到一盏小灯。"
-  },
-  orchard: {
-    title: "照顾果树园",
-    mapTitle: "果树正在抽出新芽",
-    description: "松土、浇水，再等等枝头长出一批香甜的栗子。",
-    guide: "树冠被风吹得轻轻晃动。等待的时候，去喝一杯水吧。",
-    minutes: 60,
-    demoSeconds: 55,
-    icon: "tree-deciduous",
-    visual: "orchard",
-    once: false,
-    unlockAt: 3,
-    requires: [],
-    cost: {},
-    rewards: { chestnut: 2, wood: 1 },
-    bonus: [{ item: "flower", chance: 0.25, amount: 1 }],
-    harvestTitle: "枝头有了新收获",
-    harvestCopy: "几颗栗子落进草地。它们可以留给即将到来的新朋友。"
-  },
-  fox: {
-    title: "帮小狐狸采栗子",
-    mapTitle: "栗子篮正在装满",
-    description: "小狐狸想做一块栗子蛋糕。帮它准备一篮新鲜栗子吧。",
-    guide: "小狐狸正在整理烤盘。你的现实生活也可以慢慢整理。",
-    minutes: 60,
-    demoSeconds: 60,
-    icon: "heart-handshake",
-    visual: "fox",
-    once: false,
-    unlockAt: 5,
-    requires: [],
-    cost: {},
-    rewards: { cake: 1, coins: 3 },
-    harvestTitle: "蛋糕烤好了",
-    harvestCopy: "“谢谢你！第一块给你。” 小狐狸把还温热的蛋糕递了过来。"
-  },
-  mine: {
-    title: "挖掘浅层矿石",
-    mapTitle: "矿灯在洞口微微发亮",
-    description: "沿着浅浅的矿脉找一找，也许石头下面藏着一点闪光。",
-    guide: "矿车慢慢向前。先去完成现实里的那件事吧。",
-    minutes: 45,
-    demoSeconds: 50,
-    icon: "pickaxe",
-    visual: "mine",
-    once: false,
-    unlockAt: 8,
-    requires: [],
-    cost: {},
-    rewards: { ore: 2 },
-    bonus: [{ item: "coins", chance: 0.4, amount: 4 }],
-    harvestTitle: "石头下面有一点闪光",
-    harvestCopy: "这些矿石可以留下来，等铁匠铺建好后做成真正有用的工具。"
-  },
+  wheat: {
+    name: "金色小麦",
+    icon: "wheat",
+    seed: "wheatSeed",
+    plantMinutes: 60,
+    matureMs: 6 * 60 * 60 * 1000,
+    matureLabel: "6 小时成熟",
+    harvestMinutes: 45,
+    color: "wheat",
+    rewards: { wheat: 6, wheatSeed: 1, coins: 7 }
+  }
+};
+
+const PLOTS = [
+  { id: "plot-1", x: 720, y: 650, unlockAt: 1 },
+  { id: "plot-2", x: 940, y: 650, unlockAt: 1 },
+  { id: "plot-3", x: 1160, y: 650, unlockAt: 3 },
+  { id: "plot-4", x: 820, y: 835, unlockAt: 5 },
+  { id: "plot-5", x: 1040, y: 835, unlockAt: 7 },
+  { id: "plot-6", x: 1260, y: 835, unlockAt: 9 },
+  { id: "plot-7", x: 610, y: 1015, unlockAt: 12 },
+  { id: "plot-8", x: 830, y: 1015, unlockAt: 15 },
+  { id: "plot-9", x: 1050, y: 1015, unlockAt: 18 }
+];
+
+const BUILDINGS = {
   bakery: {
-    title: "烘焙栗子蛋糕",
-    mapTitle: "炉火正慢慢暖起来",
-    description: "把栗子送进烘焙坊，等香气从烟囱里飘出来。",
-    guide: "炉火很稳，你也可以慢慢来。",
-    minutes: 60,
-    demoSeconds: 60,
+    name: "小烘焙坊",
     icon: "croissant",
-    visual: "bakery",
-    once: false,
-    unlockAt: 10,
-    requires: [],
-    cost: { chestnut: 2, wood: 1 },
-    rewards: { cake: 2, coins: 4 },
-    harvestTitle: "栗子蛋糕出炉了",
-    harvestCopy: "烤得恰到好处。蛋糕可以送给朋友，也可以带去商队交换。"
+    unlockAt: 4,
+    cost: { wood: 5, coins: 8 },
+    description: "以后可以把小麦做成面包"
   },
-  caravan: {
-    title: "把包裹交给远方商队",
-    mapTitle: "商队沿着小路出发了",
-    description: "商队会带着农场的礼物去远方，回来时也许会有新的消息。",
-    guide: "车轮慢慢走远。现实里，你也继续过自己的生活。",
-    minutes: 180,
-    demoSeconds: 75,
-    icon: "caravan",
-    visual: "caravan",
-    once: false,
+  workshop: {
+    name: "木工坊",
+    icon: "hammer",
     unlockAt: 8,
-    requires: [],
-    cost: { tomato: 3 },
-    rewards: { coins: 8 },
-    bonus: [
-      { item: "map", chance: 0.45, amount: 1 },
-      { item: "furniture", chance: 0.25, amount: 1 },
-      { item: "seed", chance: 0.65, amount: 2 }
-    ],
-    harvestTitle: "商队从远方回来了",
-    harvestCopy: "车轮停在路口。木箱里有一些在这片草原上从未见过的东西。"
+    cost: { wood: 8, coins: 12 },
+    description: "制作围栏和家具"
+  },
+  greenhouse: {
+    name: "玻璃花房",
+    icon: "flower-2",
+    unlockAt: 12,
+    cost: { wood: 10, coins: 18 },
+    description: "为稀有花留一块温暖地方"
   }
 };
 
 const defaultState = {
-  version: 4,
-  demoMode: true,
-  completed: 0,
-  completedTasks: {},
-  inventory: { coins: 20, seed: 2, wood: 3 },
-  activeTask: null,
-  history: [],
-  foxFriend: false,
-  foxAffinity: 0,
-  sound: false,
-  lastVisit: Date.now()
+  version: 5,
+  tutorialDone: false,
+  completedFocus: 0,
+  inventory: {
+    coins: 20,
+    wood: 10,
+    radishSeed: 3,
+    tomatoSeed: 2,
+    wheatSeed: 1
+  },
+  plots: {},
+  buildings: [],
+  activeFocus: null,
+  camera: null,
+  journal: [
+    { at: Date.now(), text: "来到这片草地。小木屋旁边还有很多地方可以慢慢开垦。" }
+  ]
 };
 
 let state = loadState();
-let selectedTaskId = null;
-let timerId = null;
-let toastId = null;
+let selectedPlotId = null;
+let selectedDuration = 30;
+let setupMode = "custom";
+let placementType = null;
+let focusTimer = null;
+let worldTimer = null;
+let toastTimer = null;
+let pointer = null;
+let camera = state.camera || { x: 0, y: 0 };
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 const elements = {
-  actionList: $("#actionList"),
-  resourceGrid: $("#resourceGrid"),
-  focusCount: $("#focusCount"),
-  stageLabel: $("#stageLabel"),
-  stageProgress: $("#stageProgress"),
-  nextUnlock: $("#nextUnlock"),
-  activeCard: $("#activeCard"),
-  activeTaskName: $("#activeTaskName"),
-  activeTaskTime: $("#activeTaskTime"),
-  residentList: $("#residentList"),
-  residentCount: $("#residentCount"),
-  storyCopy: $("#storyCopy"),
-  storyDate: $("#storyDate"),
-  mapTip: $("#mapTip"),
-  taskDialog: $("#taskDialog"),
-  taskTitle: $("#taskTitle"),
-  taskDescription: $("#taskDescription"),
-  taskDuration: $("#taskDuration"),
-  taskRewards: $("#taskRewards"),
-  taskCost: $("#taskCost"),
-  taskIllustration: $("#taskIllustration"),
-  realityInput: $("#realityInput"),
+  game: $("#game"),
+  viewport: $("#worldViewport"),
+  world: $("#world"),
+  plotLayer: $("#plotLayer"),
+  buildingLayer: $("#buildingLayer"),
+  placementGhost: $("#placementGhost"),
+  placementBar: $("#placementBar"),
+  coinCount: $("#coinCount"),
+  levelText: $("#levelText"),
+  levelProgress: $("#levelProgress"),
+  questNote: $("#questNote"),
+  questTitle: $("#questTitle"),
+  questDescription: $("#questDescription"),
+  questActionButton: $("#questActionButton"),
+  activeFocusChip: $("#activeFocusChip"),
+  activeFocusName: $("#activeFocusName"),
+  activeFocusTime: $("#activeFocusTime"),
+  panHint: $("#panHint"),
+  seedDialog: $("#seedDialog"),
+  cropChoices: $("#cropChoices"),
+  plantRealityInput: $("#plantRealityInput"),
+  focusSetupDialog: $("#focusSetupDialog"),
+  customFocusInput: $("#customFocusInput"),
+  durationOptions: $("#durationOptions"),
+  startCustomFocusButton: $("#startCustomFocusButton"),
   focusDialog: $("#focusDialog"),
+  focusObject: $("#focusObject"),
   focusTitle: $("#focusTitle"),
-  focusReality: $("#focusReality"),
-  timer: $("#timer"),
-  focusProgress: $("#focusProgress"),
-  focusGuide: $("#focusGuide"),
-  focusLand: $("#focusLand"),
+  focusClock: $("#focusClock"),
+  focusTrack: $("#focusTrack"),
+  focusMessage: $("#focusMessage"),
   pauseDialog: $("#pauseDialog"),
   harvestDialog: $("#harvestDialog"),
   harvestTitle: $("#harvestTitle"),
+  harvestPreview: $("#harvestPreview"),
   harvestCopy: $("#harvestCopy"),
-  harvestList: $("#harvestList"),
-  unlockNote: $("#unlockNote"),
-  drawerDialog: $("#drawerDialog"),
-  drawerKicker: $("#drawerKicker"),
-  drawerTitle: $("#drawerTitle"),
-  drawerContent: $("#drawerContent"),
+  rewardList: $("#rewardList"),
+  inventoryDialog: $("#inventoryDialog"),
+  inventoryGrid: $("#inventoryGrid"),
+  buildDialog: $("#buildDialog"),
+  buildingChoices: $("#buildingChoices"),
+  journalDialog: $("#journalDialog"),
+  journalSummary: $("#journalSummary"),
+  journalList: $("#journalList"),
   settingsDialog: $("#settingsDialog"),
-  demoToggle: $("#demoToggle"),
   toast: $("#toast")
 };
 
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved?.version === 4) {
+    const current = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (current?.version === 5) {
       return {
         ...structuredClone(defaultState),
-        ...saved,
-        inventory: { ...defaultState.inventory, ...saved.inventory },
-        completedTasks: { ...saved.completedTasks }
+        ...current,
+        inventory: { ...defaultState.inventory, ...current.inventory },
+        plots: { ...current.plots },
+        buildings: [...(current.buildings || [])],
+        journal: [...(current.journal || defaultState.journal)]
       };
     }
+
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY));
+    if (legacy?.version === 4) {
+      const migrated = structuredClone(defaultState);
+      migrated.inventory.coins = Math.max(20, legacy.inventory?.coins || 0);
+      migrated.inventory.wood = Math.max(10, legacy.inventory?.wood || 0);
+      migrated.completedFocus = Math.min(legacy.completed || 0, 3);
+      migrated.tutorialDone = migrated.completedFocus > 0;
+      migrated.journal.unshift({ at: Date.now(), text: "旧农场的基础物资已经搬进了新仓库。" });
+      return migrated;
+    }
   } catch (error) {
-    console.warn("无法读取本地存档，将使用新农场。", error);
+    console.warn("存档读取失败，将从一片新草地开始。", error);
   }
   return structuredClone(defaultState);
 }
 
 function saveState() {
-  state.lastVisit = Date.now();
+  state.camera = camera;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-function taskUnlocked(id) {
-  const task = TASKS[id];
-  return state.completed >= task.unlockAt && task.requires.every((required) => state.completedTasks[required]);
+function refreshIcons() {
+  if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
 }
 
-function taskAvailable(id) {
-  const task = TASKS[id];
-  if (!taskUnlocked(id)) return false;
-  if (task.once && state.completedTasks[id]) return false;
-  return true;
-}
-
-function hasCost(cost) {
-  return Object.entries(cost).every(([item, amount]) => (state.inventory[item] || 0) >= amount);
-}
-
-function formatClock(seconds) {
+function formatDuration(seconds) {
   const safe = Math.max(0, Math.ceil(seconds));
   const hours = Math.floor(safe / 3600);
   const minutes = Math.floor((safe % 3600) / 60);
@@ -274,433 +217,742 @@ function formatClock(seconds) {
   return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function durationLabel(task) {
-  return state.demoMode ? `演示 ${task.demoSeconds} 秒` : `${task.minutes} 分钟`;
+function formatMaturity(ms) {
+  if (ms <= 0) return "可以收获";
+  const minutes = Math.ceil(ms / 60000);
+  if (minutes < 60) return `${minutes} 分钟后成熟`;
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return remainder ? `${hours} 小时 ${remainder} 分后成熟` : `${hours} 小时后成熟`;
 }
 
-function itemListLabel(items) {
-  const entries = Object.entries(items);
-  if (!entries.length) return "不消耗物品";
-  return entries.map(([id, amount]) => `${ITEMS[id].name} ×${amount}`).join("、");
+function itemLabel(items) {
+  return Object.entries(items).map(([id, amount]) => `${ITEMS[id].name} ×${amount}`).join("、");
 }
 
-function nextUnlockData() {
-  const steps = [
-    { at: 1, label: "第一株番茄" },
-    { at: 2, label: "修理小木屋" },
-    { at: 3, label: "果树园" },
-    { at: 5, label: "小狐狸来访" },
-    { at: 8, label: "矿洞与远方商队" },
-    { at: 10, label: "烘焙坊" }
-  ];
-  return steps.find((step) => step.at > state.completed) || null;
+function hasCost(cost) {
+  return Object.entries(cost).every(([id, amount]) => (state.inventory[id] || 0) >= amount);
 }
 
-function currentStage() {
-  if (state.completed >= 10) return { name: "炊烟升起", start: 10, end: 14 };
-  if (state.completed >= 8) return { name: "通往远方", start: 8, end: 10 };
-  if (state.completed >= 5) return { name: "新朋友", start: 5, end: 8 };
-  if (state.completed >= 3) return { name: "枝叶初生", start: 3, end: 5 };
-  return { name: "初来乍到", start: 0, end: 3 };
+function spend(cost) {
+  Object.entries(cost).forEach(([id, amount]) => {
+    state.inventory[id] = (state.inventory[id] || 0) - amount;
+  });
 }
 
-function availableTaskIds() {
-  const priority = ["field", "tomato", "cabin", "orchard", "fox", "mine", "bakery", "caravan"];
-  return priority.filter(taskAvailable).slice(0, 3);
+function addItems(items) {
+  Object.entries(items).forEach(([id, amount]) => {
+    state.inventory[id] = (state.inventory[id] || 0) + amount;
+  });
+}
+
+function plotState(id) {
+  return state.plots[id] || { status: "empty", crop: null, readyAt: null };
+}
+
+function unlockedPlots() {
+  return PLOTS.filter((plot) => state.completedFocus >= plot.unlockAt);
+}
+
+function updateMaturePlots() {
+  let changed = false;
+  Object.values(state.plots).forEach((plot) => {
+    if (plot.status === "growing" && Date.now() >= plot.readyAt) {
+      plot.status = "ready";
+      changed = true;
+    }
+  });
+  if (changed) {
+    addJournal("田里有作物成熟了。它会一直等到你准备好收获。");
+    saveState();
+  }
+  return changed;
 }
 
 function render() {
-  renderActions();
-  renderResources();
-  renderProgress();
-  renderActiveTask();
-  renderResidents();
-  renderStory();
-  renderMap();
-  elements.demoToggle.checked = state.demoMode;
-  $("#soundButton").innerHTML = `<i data-lucide="${state.sound ? "volume-2" : "volume-x"}"></i>`;
+  updateMaturePlots();
+  renderHud();
+  renderPlots();
+  renderBuildings();
+  renderQuest();
+  renderActiveFocus();
+  renderFrontiers();
+  applyCamera();
   refreshIcons();
 }
 
-function renderActions() {
-  const ids = availableTaskIds();
-  elements.actionList.innerHTML = ids.map((id) => {
-    const task = TASKS[id];
-    const affordable = hasCost(task.cost);
-    const blocked = Boolean(state.activeTask) || !affordable;
-    const costText = Object.keys(task.cost).length ? `消耗 ${itemListLabel(task.cost)}` : "无需消耗";
+function renderHud() {
+  const level = Math.floor(state.completedFocus / 4) + 1;
+  const progress = (state.completedFocus % 4) / 4 * 100;
+  elements.coinCount.textContent = state.inventory.coins || 0;
+  elements.levelText.textContent = `草地等级 ${level}`;
+  elements.levelProgress.style.width = `${progress}%`;
+}
+
+function renderPlots() {
+  const visiblePlots = state.tutorialDone ? unlockedPlots() : [PLOTS[0]];
+  elements.plotLayer.innerHTML = visiblePlots.map((plot) => {
+    const current = plotState(plot.id);
+    const crop = current.crop ? CROPS[current.crop] : null;
+    const tutorialLocked = !state.tutorialDone;
+    let content = tutorialLocked
+      ? `<span class="plot-plus"><i data-lucide="shovel"></i></span><small>等待开垦</small>`
+      : `<span class="plot-plus"><i data-lucide="plus"></i></span><small>空田</small>`;
+    if (current.status === "growing") {
+      content = `
+        <span class="crop crop-${crop.color}"><i></i><b></b><em></em></span>
+        <span class="crop-timer"><i data-lucide="clock-3"></i>${formatMaturity(current.readyAt - Date.now())}</span>
+      `;
+    }
+    if (current.status === "ready") {
+      content = `
+        <span class="crop crop-${crop.color} is-ready"><i></i><b></b><em></em></span>
+        <span class="crop-timer ready"><i data-lucide="hand"></i>点击收获</span>
+      `;
+    }
     return `
-      <button class="action-row" type="button" data-start="${id}" ${blocked ? "disabled" : ""}>
-        <span class="action-icon"><i data-lucide="${task.icon}"></i></span>
-        <span class="action-copy">
-          <strong>${task.title}</strong>
-          <small>${durationLabel(task)} · ${costText}</small>
-        </span>
-        <i class="action-arrow" data-lucide="${state.activeTask ? "lock" : "chevron-right"}"></i>
+      <button class="farm-plot is-${current.status} ${tutorialLocked ? "is-tutorial-locked" : ""}"
+        type="button" data-plot="${plot.id}" ${tutorialLocked ? "disabled" : ""}
+        style="left:${plot.x}px;top:${plot.y}px"
+        aria-label="${tutorialLocked ? "等待完成新手任务后开垦" : current.status === "empty" ? "空田" : crop.name}">
+        ${content}
       </button>
     `;
   }).join("");
 }
 
-function renderResources() {
-  const visible = ["coins", "seed", "wood", "tomato", "flower", "ore"]
-    .filter((id) => (state.inventory[id] || 0) > 0 || ["coins", "seed", "wood"].includes(id))
-    .slice(0, 6);
-  elements.resourceGrid.innerHTML = visible.map((id) => `
-    <div class="resource-item" title="${ITEMS[id].use}">
-      <span><i data-lucide="${ITEMS[id].icon}"></i></span>
-      <div><strong>${state.inventory[id] || 0}</strong><small>${ITEMS[id].name}</small></div>
-    </div>
-  `).join("");
-}
-
-function renderProgress() {
-  const stage = currentStage();
-  const span = stage.end - stage.start;
-  const progress = Math.min(100, ((state.completed - stage.start) / span) * 100);
-  const next = nextUnlockData();
-  elements.focusCount.textContent = `完成 ${state.completed} 次专注`;
-  elements.stageLabel.textContent = stage.name;
-  elements.stageProgress.style.width = `${progress}%`;
-  elements.nextUnlock.textContent = next
-    ? `再完成 ${next.at - state.completed} 次专注，就能解锁${next.label}。`
-    : "这片农场已经有了生活的模样。";
-}
-
-function renderActiveTask() {
-  if (!state.activeTask) {
-    elements.activeCard.hidden = true;
-    return;
-  }
-  const task = TASKS[state.activeTask.id];
-  elements.activeCard.hidden = false;
-  elements.activeTaskName.textContent = task.mapTitle;
-  elements.activeTaskTime.textContent = `还剩 ${formatClock(state.activeTask.remaining)}`;
-}
-
-function renderResidents() {
-  if (state.completed < 5) {
-    elements.residentCount.textContent = "0 / 1";
-    elements.residentList.innerHTML = `
-      <div class="resident-empty">
-        <i data-lucide="mail"></i>
-        <p>草地安静下来以后，也许会有朋友循着灯光来访。</p>
-      </div>
+function renderBuildings() {
+  elements.buildingLayer.innerHTML = state.buildings.map((building) => {
+    const definition = BUILDINGS[building.type];
+    return `
+      <button class="placed-building building-${building.type}" type="button"
+        style="left:${building.x}px;top:${building.y}px" data-building-id="${building.id}"
+        aria-label="${definition.name}">
+        <span class="building-art"><i data-lucide="${definition.icon}"></i></span>
+        <small>${definition.name}</small>
+      </button>
     `;
-    return;
-  }
-  state.foxFriend = true;
-  elements.residentCount.textContent = "1 / 1";
-  elements.residentList.innerHTML = `
-    <button class="resident-row" type="button" data-start="fox" ${state.activeTask ? "disabled" : ""}>
-      <span class="fox-avatar" aria-hidden="true">狐</span>
-      <span><strong>栗栗</strong><small>${state.foxAffinity ? "蛋糕的香气留在了小屋里" : "想做一块栗子蛋糕"}</small></span>
-      <i data-lucide="chevron-right"></i>
-    </button>
-  `;
+  }).join("");
 }
 
-function renderStory() {
-  const stories = [
-    [10, "烘焙坊的烟囱冒出第一缕白烟。这里已经像一个真正的小村庄了。"],
-    [8, "远方的道路打开了。商队说，它会把这片草地的故事带到更远的地方。"],
-    [5, "栗栗站在门口，小声问：这里好美，我可以一起住在这里吗？"],
-    [3, "果树园里长出了新叶。风穿过树冠时，像有人轻轻翻动书页。"],
-    [1, "第一块泥土已经松开了。现在，可以种下真正的番茄苗了。"],
-    [0, "先开垦一块小田吧。土地会记得你为生活认真花过的时间。"]
-  ];
-  elements.storyCopy.textContent = stories.find(([at]) => state.completed >= at)[1];
-  elements.storyDate.textContent = state.completed < 3 ? "第一天" : `第 ${state.completed + 1} 个小日子`;
-}
+function renderQuest() {
+  let title;
+  let description;
+  let action;
+  let handler;
 
-function renderMap() {
-  $$(".hotspot").forEach((button) => {
-    const isFieldSpot = button.classList.contains("field-spot");
-    const id = isFieldSpot ? (state.completedTasks.field ? "tomato" : "field") : button.dataset.task;
-    if (isFieldSpot) {
-      button.dataset.task = state.completedTasks.field ? "tomato" : "field";
-      button.setAttribute("aria-label", state.completedTasks.field ? "种植番茄" : "第一块田");
-      button.querySelector(".spot-label").textContent = state.completedTasks.field ? "番茄田" : "第一块田";
+  if (!state.tutorialDone) {
+    title = "收拾一下桌面吧";
+    description = "先给现实里的自己腾出一小块清爽空间。";
+    action = "开始 5 分钟";
+    handler = () => startFocus({
+      kind: "tutorial",
+      title: "收拾一下桌面吧",
+      message: "先在等待的过程中收拾一下桌面吧。",
+      total: 5 * 60
+    });
+  } else {
+    const ready = unlockedPlots().find((plot) => plotState(plot.id).status === "ready");
+    const empty = unlockedPlots().find((plot) => plotState(plot.id).status === "empty");
+    const next = PLOTS.find((plot) => plot.unlockAt > state.completedFocus);
+    if (ready) {
+      const crop = CROPS[plotState(ready.id).crop];
+      title = `${crop.name}成熟了`;
+      description = "它不会枯萎。准备好时，再留一段时间把它收进仓库。";
+      action = "去田边看看";
+      handler = () => centerOnPlot(ready.id);
+    } else if (empty) {
+      title = "种下一块新田";
+      description = "选择作物，也为现实里的任务留出同样一段时间。";
+      action = "选择种子";
+      handler = () => openSeedDialog(empty.id);
+    } else {
+      title = "田里正在慢慢生长";
+      description = next
+        ? `再完成 ${next.unlockAt - state.completedFocus} 次专注，草地边缘会出现新的田。`
+        : "这里已经有了许多小田。今天慢慢来就好。";
+      action = "自定义专注";
+      handler = openCustomFocus;
     }
-    const unlocked = taskUnlocked(id);
-    const available = taskAvailable(id);
-    button.classList.toggle("is-locked", !unlocked);
-    button.classList.toggle("is-complete", Boolean(TASKS[id]?.once && state.completedTasks[id]));
-    button.disabled = !available || Boolean(state.activeTask);
-  });
-  elements.mapTip.classList.toggle("is-hidden", state.completed > 0);
+  }
+
+  elements.questTitle.textContent = title;
+  elements.questDescription.textContent = description;
+  elements.questActionButton.textContent = action;
+  elements.questActionButton.onclick = handler;
 }
 
-function openTask(id) {
-  if (!TASKS[id]) return;
-  if (state.activeTask) {
-    showToast("现在先照顾正在进行的这件事吧。");
+function renderActiveFocus() {
+  if (!state.activeFocus) {
+    elements.activeFocusChip.hidden = true;
     return;
   }
-  if (!taskUnlocked(id)) {
-    const remaining = Math.max(1, TASKS[id].unlockAt - state.completed);
-    showToast(`这里还在安静地等待。再完成 ${remaining} 次专注就会开放。`);
+  elements.activeFocusChip.hidden = false;
+  elements.activeFocusName.textContent = state.activeFocus.title;
+  elements.activeFocusTime.textContent = formatDuration(state.activeFocus.remaining);
+}
+
+function renderFrontiers() {
+  $$(".frontier").forEach((frontier) => {
+    const required = frontier.dataset.frontier === "west" ? 6 : 10;
+    frontier.classList.toggle("is-open", state.completedFocus >= required);
+    frontier.querySelector("span").textContent = state.completedFocus >= required
+      ? "新草地已经开垦"
+      : `完成 ${required} 次专注后开垦`;
+  });
+}
+
+function initializeCamera() {
+  if (state.camera) {
+    camera = { ...state.camera };
+  } else {
+    const focusX = state.tutorialDone ? 1040 : 815;
+    const focusY = state.tutorialDone ? 780 : 716;
+    camera.x = elements.viewport.clientWidth / 2 - focusX;
+    camera.y = elements.viewport.clientHeight / 2 - focusY;
+  }
+  clampCamera();
+  applyCamera();
+}
+
+function clampCamera() {
+  const minX = Math.min(0, elements.viewport.clientWidth - WORLD_WIDTH);
+  const minY = Math.min(0, elements.viewport.clientHeight - WORLD_HEIGHT);
+  camera.x = Math.max(minX, Math.min(0, camera.x));
+  camera.y = Math.max(minY, Math.min(0, camera.y));
+}
+
+function applyCamera() {
+  elements.world.style.transform = `translate3d(${camera.x}px, ${camera.y}px, 0)`;
+}
+
+function centerOnPlot(plotId) {
+  const plot = PLOTS.find((entry) => entry.id === plotId);
+  if (!plot) return;
+  camera.x = elements.viewport.clientWidth / 2 - plot.x - 90;
+  camera.y = elements.viewport.clientHeight / 2 - plot.y - 70;
+  clampCamera();
+  applyCamera();
+  saveState();
+  elements.questNote.classList.add("is-hidden");
+}
+
+function handlePlot(plotId) {
+  if (placementType || state.activeFocus) {
+    if (state.activeFocus) showToast("先完成或暂停正在进行的专注吧。");
     return;
   }
-  if (!taskAvailable(id)) {
-    showToast("这件事已经完成啦。");
+  const current = plotState(plotId);
+  if (current.status === "empty") openSeedDialog(plotId);
+  if (current.status === "growing") {
+    const crop = CROPS[current.crop];
+    showToast(`${crop.name}${formatMaturity(current.readyAt - Date.now())}。成熟期间可以做别的事。`);
+  }
+  if (current.status === "ready") openHarvestSetup(plotId);
+}
+
+function openSeedDialog(plotId) {
+  if (state.activeFocus) {
+    showToast("一次只专注一件事就很好。");
     return;
   }
-  const task = TASKS[id];
-  selectedTaskId = id;
-  elements.taskTitle.textContent = task.title;
-  elements.taskDescription.textContent = task.description;
-  elements.taskDuration.textContent = durationLabel(task);
-  elements.taskRewards.textContent = itemListLabel(task.rewards);
-  elements.taskCost.textContent = Object.keys(task.cost).length
-    ? `需要：${itemListLabel(task.cost)}`
-    : "不需要消耗物品";
-  elements.taskCost.classList.toggle("is-missing", !hasCost(task.cost));
-  elements.taskIllustration.dataset.visual = task.visual;
-  elements.realityInput.value = "";
-  elements.taskDialog.showModal();
+  selectedPlotId = plotId;
+  elements.plantRealityInput.value = "";
+  elements.cropChoices.innerHTML = Object.entries(CROPS).map(([id, crop]) => {
+    const available = (state.inventory[crop.seed] || 0) > 0;
+    return `
+      <button class="choice-card crop-choice" type="button" data-crop="${id}" ${available ? "" : "disabled"}>
+        <span class="choice-icon crop-swatch ${crop.color}"><i data-lucide="${crop.icon}"></i></span>
+        <span><strong>${crop.name}</strong><small>播种专注 ${crop.plantMinutes} 分钟 · ${crop.matureLabel}</small></span>
+        <b>${ITEMS[crop.seed].name} ×${state.inventory[crop.seed] || 0}</b>
+      </button>
+    `;
+  }).join("");
+  elements.seedDialog.showModal();
   refreshIcons();
 }
 
-function startTask() {
-  const task = TASKS[selectedTaskId];
-  if (!task || state.activeTask) return;
-  if (!hasCost(task.cost)) {
-    showToast(`背包里的材料还不够：${itemListLabel(task.cost)}`);
+function chooseCrop(cropId) {
+  const crop = CROPS[cropId];
+  const reality = elements.plantRealityInput.value.trim();
+  if (!reality) {
+    showToast("先写下这段时间要完成的现实任务吧。");
+    elements.plantRealityInput.focus();
     return;
   }
-  Object.entries(task.cost).forEach(([item, amount]) => {
-    state.inventory[item] -= amount;
+  if ((state.inventory[crop.seed] || 0) < 1) {
+    showToast(`${ITEMS[crop.seed].name}不够了。`);
+    return;
+  }
+  state.inventory[crop.seed] -= 1;
+  elements.seedDialog.close();
+  startFocus({
+    kind: "plant",
+    plotId: selectedPlotId,
+    cropId,
+    title: reality,
+    farmTitle: `种下${crop.name}`,
+    message: `用 ${crop.plantMinutes} 分钟种下${crop.name}，也完成现实里的这一件事。`,
+    total: crop.plantMinutes * 60
   });
-  const total = state.demoMode ? task.demoSeconds : task.minutes * 60;
-  state.activeTask = {
-    id: selectedTaskId,
-    total,
-    remaining: total,
-    reality: elements.realityInput.value.trim(),
+}
+
+function openCustomFocus() {
+  if (state.activeFocus) {
+    openFocus();
+    return;
+  }
+  setupMode = "custom";
+  selectedPlotId = null;
+  selectedDuration = 30;
+  elements.focusSetupDialog.querySelector(".sheet-head p").textContent = "这段时间属于你";
+  elements.focusSetupDialog.querySelector(".sheet-head h2").textContent = "自定义专注";
+  elements.focusSetupDialog.querySelector(".duration-field").hidden = false;
+  elements.customFocusInput.value = "";
+  elements.customFocusInput.placeholder = "写下现实里的一件事";
+  elements.startCustomFocusButton.innerHTML = `<i data-lucide="timer"></i> 开始专注`;
+  updateDurationSelection();
+  elements.focusSetupDialog.showModal();
+  refreshIcons();
+}
+
+function openHarvestSetup(plotId) {
+  const current = plotState(plotId);
+  const crop = CROPS[current.crop];
+  setupMode = "harvest";
+  selectedPlotId = plotId;
+  selectedDuration = crop.harvestMinutes;
+  elements.focusSetupDialog.querySelector(".sheet-head p").textContent = "收获也值得一段认真时间";
+  elements.focusSetupDialog.querySelector(".sheet-head h2").textContent = `收获${crop.name}`;
+  elements.focusSetupDialog.querySelector(".duration-field").hidden = true;
+  elements.customFocusInput.value = "";
+  elements.customFocusInput.placeholder = "这段时间，你还想顺便完成什么？";
+  elements.startCustomFocusButton.innerHTML = `<i data-lucide="hand"></i> 开始 ${crop.harvestMinutes} 分钟收获`;
+  elements.focusSetupDialog.showModal();
+  refreshIcons();
+}
+
+function startSetupFocus() {
+  const reality = elements.customFocusInput.value.trim();
+  if (!reality) {
+    showToast("请先写下一件现实里要做的事。");
+    elements.customFocusInput.focus();
+    return;
+  }
+  elements.focusSetupDialog.close();
+  if (setupMode === "harvest") {
+    const current = plotState(selectedPlotId);
+    const crop = CROPS[current.crop];
+    startFocus({
+      kind: "harvest",
+      plotId: selectedPlotId,
+      cropId: current.crop,
+      title: reality,
+      farmTitle: `收获${crop.name}`,
+      message: `田里的${crop.name}会陪你完成这段 ${crop.harvestMinutes} 分钟的专注。`,
+      total: crop.harvestMinutes * 60
+    });
+    return;
+  }
+  startFocus({
+    kind: "custom",
+    title: reality,
+    farmTitle: "照顾现实里的小事",
+    message: "农场会安静地陪着你。今天完成一件事就很好。",
+    total: selectedDuration * 60
+  });
+}
+
+function startFocus(config) {
+  if (state.activeFocus) {
+    showToast("一次只做一件事就很好。");
+    openFocus();
+    return;
+  }
+  state.activeFocus = {
+    ...config,
+    remaining: config.total,
     running: false
   };
   saveState();
-  elements.taskDialog.close();
-  openFocus();
   render();
+  openFocus();
 }
 
 function openFocus() {
-  if (!state.activeTask) return;
-  const task = TASKS[state.activeTask.id];
-  elements.focusTitle.textContent = task.mapTitle;
-  elements.focusGuide.textContent = task.guide;
-  elements.focusReality.textContent = state.activeTask.reality
-    ? `现实里的小目标：${state.activeTask.reality}`
-    : "把手机放在一旁，去照顾现实里的自己。";
-  elements.focusLand.dataset.visual = task.visual;
-  state.activeTask.running = true;
+  if (!state.activeFocus) return;
+  const active = state.activeFocus;
+  elements.focusTitle.textContent = active.title;
+  elements.focusMessage.textContent = active.message;
+  elements.focusObject.dataset.kind = active.kind;
+  elements.focusObject.dataset.crop = active.cropId || "";
+  active.running = true;
   saveState();
-  updateTimerDisplay();
+  updateFocusDisplay();
   elements.focusDialog.showModal();
-  startTimer();
+  startFocusTimer();
 }
 
-function startTimer() {
-  stopTimer();
-  timerId = window.setInterval(() => {
-    if (!state.activeTask?.running || document.hidden || !elements.focusDialog.open) return;
-    state.activeTask.remaining = Math.max(0, state.activeTask.remaining - 1);
-    updateTimerDisplay();
+function startFocusTimer() {
+  stopFocusTimer();
+  focusTimer = window.setInterval(() => {
+    if (!state.activeFocus?.running || document.hidden || !elements.focusDialog.open) return;
+    state.activeFocus.remaining = Math.max(0, state.activeFocus.remaining - 1);
+    updateFocusDisplay();
     saveState();
-    if (state.activeTask.remaining <= 0) completeTask();
+    if (state.activeFocus.remaining <= 0) completeFocus();
   }, 1000);
 }
 
-function stopTimer() {
-  if (timerId) window.clearInterval(timerId);
-  timerId = null;
+function stopFocusTimer() {
+  if (focusTimer) window.clearInterval(focusTimer);
+  focusTimer = null;
 }
 
-function updateTimerDisplay() {
-  if (!state.activeTask) return;
-  const progress = 100 * (1 - state.activeTask.remaining / state.activeTask.total);
-  elements.timer.textContent = formatClock(state.activeTask.remaining);
-  elements.focusProgress.style.width = `${Math.max(0, Math.min(100, progress))}%`;
-  elements.activeTaskTime.textContent = `还剩 ${formatClock(state.activeTask.remaining)}`;
+function updateFocusDisplay() {
+  if (!state.activeFocus) return;
+  const progress = (1 - state.activeFocus.remaining / state.activeFocus.total) * 100;
+  elements.focusClock.textContent = formatDuration(state.activeFocus.remaining);
+  elements.focusTrack.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+  elements.activeFocusTime.textContent = formatDuration(state.activeFocus.remaining);
 }
 
 function requestLeaveFocus() {
-  if (!state.activeTask) return;
-  state.activeTask.running = false;
+  if (!state.activeFocus) return;
+  state.activeFocus.running = false;
+  stopFocusTimer();
   saveState();
-  stopTimer();
-  elements.pauseDialog.showModal();
+  if (!elements.pauseDialog.open) elements.pauseDialog.showModal();
 }
 
 function leaveFocus() {
   elements.pauseDialog.close();
   elements.focusDialog.close();
   render();
-  showToast("世界暂停了。它会在这里等你回来。");
+  showToast("专注暂停了。成熟中的作物仍会按现实时间慢慢长大。");
 }
 
 function continueFocus() {
   elements.pauseDialog.close();
-  if (!state.activeTask) return;
-  state.activeTask.running = true;
+  if (!state.activeFocus) return;
+  state.activeFocus.running = true;
   saveState();
-  startTimer();
+  startFocusTimer();
 }
 
-function completeTask() {
-  stopTimer();
-  const active = state.activeTask;
-  if (!active) return;
-  const task = TASKS[active.id];
-  const before = state.completed;
-  const rewards = { ...task.rewards };
-  (task.bonus || []).forEach((bonus) => {
-    if (Math.random() < bonus.chance) {
-      rewards[bonus.item] = (rewards[bonus.item] || 0) + bonus.amount;
-    }
-  });
-  Object.entries(rewards).forEach(([item, amount]) => {
-    state.inventory[item] = (state.inventory[item] || 0) + amount;
-  });
-  state.completed += 1;
-  state.completedTasks[active.id] = (state.completedTasks[active.id] || 0) + 1;
-  if (active.id === "fox") state.foxAffinity += 1;
-  state.history.unshift({ id: active.id, rewards, at: Date.now() });
-  state.history = state.history.slice(0, 20);
-  state.activeTask = null;
+function abandonFocus() {
+  if (!state.activeFocus) return;
+  if (state.activeFocus.kind === "plant" && state.activeFocus.cropId) {
+    const seed = CROPS[state.activeFocus.cropId].seed;
+    state.inventory[seed] = (state.inventory[seed] || 0) + 1;
+  }
+  state.activeFocus = null;
+  stopFocusTimer();
   saveState();
   elements.focusDialog.close();
-  showHarvest(task, rewards, before);
+  render();
+  showToast("这件事先放下了。用过的种子也回到了仓库。");
+}
+
+function completeFocus() {
+  const active = state.activeFocus;
+  if (!active) return;
+  stopFocusTimer();
+  const rewards = {};
+  let title = "这一段时间完成了";
+  let copy = "现实向前走了一点，农场也是。";
+
+  state.completedFocus += 1;
+
+  if (active.kind === "tutorial") {
+    state.tutorialDone = true;
+    Object.assign(rewards, { coins: 5, radishSeed: 1 });
+    addItems(rewards);
+    title = "桌面清爽了一点";
+    copy = "第一块田也跟着露出了松软的泥土。现在可以选择种子了。";
+    addJournal("完成了第一个 5 分钟任务，第一批小田可以使用了。");
+  }
+
+  if (active.kind === "plant") {
+    const crop = CROPS[active.cropId];
+    state.plots[active.plotId] = {
+      status: "growing",
+      crop: active.cropId,
+      readyAt: Date.now() + crop.matureMs
+    };
+    Object.assign(rewards, { coins: 2 });
+    addItems(rewards);
+    title = `${crop.name}种好了`;
+    copy = `接下来 ${crop.matureLabel.replace("成熟", "")}不需要保持专注。你可以种别的田，也可以离开网页。`;
+    addJournal(`在一块小田里种下了${crop.name}。`);
+  }
+
+  if (active.kind === "harvest") {
+    const crop = CROPS[active.cropId];
+    Object.assign(rewards, crop.rewards);
+    addItems(rewards);
+    state.plots[active.plotId] = { status: "empty", crop: null, readyAt: null };
+    title = `${crop.name}收进仓库了`;
+    copy = "田地重新空了出来，下一次准备好时，还可以再种新的东西。";
+    addJournal(`收获了一批${crop.name}。`);
+  }
+
+  if (active.kind === "custom") {
+    const coins = Math.max(2, Math.round(active.total / 900));
+    Object.assign(rewards, { coins });
+    if (state.completedFocus % 3 === 0) rewards.wood = 1;
+    addItems(rewards);
+    title = "现实里的小事完成了";
+    copy = "草地边缘也变得开阔了一点。专注会一点点拓宽这座农场。";
+    addJournal(`完成了“${active.title}”。`);
+  }
+
+  state.activeFocus = null;
+  saveState();
+  elements.focusDialog.close();
+  showCompletion(title, copy, rewards, active);
   render();
 }
 
-function showHarvest(task, rewards, beforeCount) {
-  elements.harvestTitle.textContent = task.harvestTitle;
-  elements.harvestCopy.textContent = task.harvestCopy;
-  elements.harvestList.innerHTML = Object.entries(rewards).map(([id, amount]) => `
-    <div class="harvest-item">
-      <span><i data-lucide="${ITEMS[id].icon}"></i></span>
-      <div><strong>${ITEMS[id].name} ×${amount}</strong><small>${ITEMS[id].use}</small></div>
-    </div>
-  `).join("");
-  const unlocks = [
-    [1, "现在可以种下第一株番茄了。"],
-    [2, "旧木屋的门口可以开始修理了。"],
-    [3, "果树园向你开放了。"],
-    [5, "一位叫栗栗的小狐狸来到了农场。"],
-    [8, "矿洞和远方道路开放了。"],
-    [10, "烘焙坊的炉火点起来了。"]
-  ].filter(([at]) => beforeCount < at && state.completed >= at);
-  elements.unlockNote.hidden = !unlocks.length;
-  elements.unlockNote.innerHTML = unlocks.length
-    ? `<i data-lucide="sparkles"></i><span><strong>新的变化</strong>${unlocks.map(([, text]) => text).join(" ")}</span>`
-    : "";
+function showCompletion(title, copy, rewards, active) {
+  elements.harvestTitle.textContent = title;
+  elements.harvestCopy.textContent = copy;
+  elements.harvestPreview.className = `harvest-preview ${active.cropId ? `preview-${active.cropId}` : "preview-focus"}`;
+  const entries = Object.entries(rewards);
+  elements.rewardList.innerHTML = entries.length
+    ? entries.map(([id, amount]) => `
+        <div><span><i data-lucide="${ITEMS[id].icon}"></i></span><strong>${ITEMS[id].name} ×${amount}</strong><small>${ITEMS[id].use}</small></div>
+      `).join("")
+    : `<div><span><i data-lucide="sprout"></i></span><strong>作物开始生长</strong><small>成熟以后会留在田里等你</small></div>`;
   elements.harvestDialog.showModal();
   refreshIcons();
 }
 
-function openDrawer(view) {
-  const configs = {
-    bag: ["收下的每样东西都有用途", "小背包", inventoryMarkup()],
-    build: ["这片土地会慢慢长大", "建设进度", buildingMarkup()],
-    friends: ["没有催促，只有来信", "来访的朋友", friendsMarkup()]
-  };
-  if (view === "farm") return;
-  const [kicker, title, content] = configs[view];
-  elements.drawerKicker.textContent = kicker;
-  elements.drawerTitle.textContent = title;
-  elements.drawerContent.innerHTML = content;
-  elements.drawerDialog.showModal();
-  refreshIcons();
-}
-
-function inventoryMarkup() {
-  return `<div class="full-inventory">${Object.entries(ITEMS).map(([id, item]) => `
-    <div class="inventory-row ${(state.inventory[id] || 0) === 0 ? "is-empty" : ""}">
+function renderInventory() {
+  elements.inventoryGrid.innerHTML = Object.entries(ITEMS).map(([id, item]) => `
+    <div class="inventory-item ${(state.inventory[id] || 0) ? "" : "is-empty"}">
       <span><i data-lucide="${item.icon}"></i></span>
       <div><strong>${item.name}</strong><small>${item.use}</small></div>
       <b>×${state.inventory[id] || 0}</b>
     </div>
-  `).join("")}</div>`;
+  `).join("");
+  refreshIcons();
 }
 
-function buildingMarkup() {
-  const buildings = [
-    ["第一块田", "field", 0, "种植基础作物"],
-    ["温暖小屋", "cabin", 2, "为居民提供住处"],
-    ["果树园", "orchard", 3, "收获栗子与木材"],
-    ["浅层矿洞", "mine", 8, "获得打造工具的矿石"],
-    ["烘焙坊", "bakery", 10, "把收获做成蛋糕"]
-  ];
-  return `<div class="building-list">${buildings.map(([name, id, at, copy]) => {
-    const unlocked = state.completed >= at;
-    const complete = TASKS[id]?.once ? Boolean(state.completedTasks[id]) : unlocked;
+function renderBuildChoices() {
+  elements.buildingChoices.innerHTML = Object.entries(BUILDINGS).map(([id, building]) => {
+    const unlocked = state.completedFocus >= building.unlockAt;
+    const affordable = hasCost(building.cost);
     return `
-      <div class="building-row ${unlocked ? "" : "is-locked"}">
-        <span><i data-lucide="${complete ? "check" : "lock-keyhole"}"></i></span>
-        <div><strong>${name}</strong><small>${unlocked ? copy : `完成 ${at} 次专注后出现`}</small></div>
-      </div>
+      <button class="choice-card building-choice" type="button" data-build="${id}"
+        ${unlocked && affordable ? "" : "disabled"}>
+        <span class="choice-icon"><i data-lucide="${building.icon}"></i></span>
+        <span><strong>${building.name}</strong><small>${unlocked ? building.description : `完成 ${building.unlockAt} 次专注后解锁`}</small></span>
+        <b>${itemLabel(building.cost)}</b>
+      </button>
     `;
-  }).join("")}</div>`;
+  }).join("");
+  refreshIcons();
 }
 
-function friendsMarkup() {
-  if (state.completed < 5) {
-    return `<div class="empty-drawer"><i data-lucide="mail-open"></i><p>暂时还没有来信。把农场慢慢照顾好，自然会有人找到这里。</p></div>`;
+function beginPlacement(type) {
+  const building = BUILDINGS[type];
+  if (!hasCost(building.cost)) {
+    showToast("仓库里的材料还不够。");
+    return;
   }
-  return `
-    <div class="friend-letter">
-      <span class="fox-avatar large">狐</span>
-      <p>“这里好美。我可以一起住在这里吗？”</p>
-      <strong>栗栗 · 烘焙爱好者</strong>
-      <small>你们一起完成了 ${state.foxAffinity} 次栗子蛋糕请求。</small>
-    </div>
-  `;
+  placementType = type;
+  elements.buildDialog.close();
+  elements.placementBar.hidden = false;
+  elements.placementGhost.hidden = false;
+  elements.placementGhost.className = `placement-ghost building-${type}`;
+  elements.placementGhost.innerHTML = `<span class="building-art"><i data-lucide="${building.icon}"></i></span><small>${building.name}</small>`;
+  elements.game.classList.add("is-placing");
+  refreshIcons();
 }
 
-function abandonTask() {
-  if (!state.activeTask) return;
-  const task = TASKS[state.activeTask.id];
-  Object.entries(task.cost).forEach(([item, amount]) => {
-    state.inventory[item] = (state.inventory[item] || 0) + amount;
+function cancelPlacement() {
+  placementType = null;
+  elements.placementBar.hidden = true;
+  elements.placementGhost.hidden = true;
+  elements.game.classList.remove("is-placing");
+}
+
+function worldPoint(clientX, clientY) {
+  const rect = elements.viewport.getBoundingClientRect();
+  return {
+    x: clientX - rect.left - camera.x,
+    y: clientY - rect.top - camera.y
+  };
+}
+
+function validBuildingPosition(x, y) {
+  const minOpenX = state.completedFocus >= 6 ? 120 : 470;
+  const maxOpenX = state.completedFocus >= 10 ? WORLD_WIDTH - 180 : 1710;
+  if (x < minOpenX || x > maxOpenX || y < 260 || y > WORLD_HEIGHT - 180) return false;
+  if (x < 120 || x > WORLD_WIDTH - 180 || y < 120 || y > WORLD_HEIGHT - 180) return false;
+  if (x > 1280 && x < 1830 && y > 80 && y < 520) return false;
+  if (PLOTS.some((plot) => Math.hypot(plot.x - x, plot.y - y) < 180)) return false;
+  if (state.buildings.some((building) => Math.hypot(building.x - x, building.y - y) < 170)) return false;
+  return true;
+}
+
+function placeBuilding(clientX, clientY) {
+  if (!placementType) return;
+  const point = worldPoint(clientX, clientY);
+  if (!validBuildingPosition(point.x, point.y)) {
+    const atClosedEdge = (state.completedFocus < 6 && point.x < 470)
+      || (state.completedFocus < 10 && point.x > 1710);
+    showToast(atClosedEdge
+      ? "这片草地边缘还没有开垦，完成更多专注后再来吧。"
+      : "这里离田地或小屋太近了，换一块空草地吧。");
+    return;
+  }
+  const definition = BUILDINGS[placementType];
+  spend(definition.cost);
+  state.buildings.push({
+    id: `${placementType}-${Date.now()}`,
+    type: placementType,
+    x: Math.round(point.x),
+    y: Math.round(point.y)
   });
-  state.activeTask = null;
-  stopTimer();
+  addJournal(`在草地上建起了${definition.name}。`);
   saveState();
-  elements.focusDialog.close();
+  cancelPlacement();
   render();
-  showToast("这件事先放下了，使用过的材料也回到了背包。");
+  showToast(`${definition.name}已经放在这里了。`);
+}
+
+function renderJournal() {
+  const growing = Object.values(state.plots).filter((plot) => plot.status === "growing").length;
+  const ready = Object.values(state.plots).filter((plot) => plot.status === "ready").length;
+  elements.journalSummary.innerHTML = `
+    <div><strong>${state.completedFocus}</strong><span>完成专注</span></div>
+    <div><strong>${unlockedPlots().length}</strong><span>可用小田</span></div>
+    <div><strong>${growing}</strong><span>正在生长</span></div>
+    <div><strong>${ready}</strong><span>等待收获</span></div>
+  `;
+  elements.journalList.innerHTML = state.journal.slice(0, 12).map((entry) => `
+    <p><span>${new Date(entry.at).toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}</span>${entry.text}</p>
+  `).join("");
+}
+
+function addJournal(text) {
+  state.journal.unshift({ at: Date.now(), text });
+  state.journal = state.journal.slice(0, 30);
+}
+
+function updateDurationSelection() {
+  $$("#durationOptions button").forEach((button) => {
+    button.classList.toggle("is-selected", Number(button.dataset.minutes) === selectedDuration);
+  });
 }
 
 function showToast(message) {
-  window.clearTimeout(toastId);
+  window.clearTimeout(toastTimer);
   elements.toast.textContent = message;
   elements.toast.classList.add("is-visible");
-  toastId = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 3000);
+  toastTimer = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 3000);
 }
 
-function refreshIcons() {
-  if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
-}
+elements.viewport.addEventListener("pointerdown", (event) => {
+  if (event.target.closest("button")) return;
+  pointer = {
+    id: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    cameraX: camera.x,
+    cameraY: camera.y,
+    moved: false
+  };
+  elements.viewport.setPointerCapture(event.pointerId);
+  elements.viewport.classList.add("is-dragging");
+});
+
+elements.viewport.addEventListener("pointermove", (event) => {
+  if (placementType) {
+    const point = worldPoint(event.clientX, event.clientY);
+    elements.placementGhost.style.left = `${point.x}px`;
+    elements.placementGhost.style.top = `${point.y}px`;
+    elements.placementGhost.classList.toggle("is-invalid", !validBuildingPosition(point.x, point.y));
+  }
+  if (!pointer || pointer.id !== event.pointerId) return;
+  const dx = event.clientX - pointer.startX;
+  const dy = event.clientY - pointer.startY;
+  if (Math.hypot(dx, dy) > 6) pointer.moved = true;
+  camera.x = pointer.cameraX + dx;
+  camera.y = pointer.cameraY + dy;
+  clampCamera();
+  applyCamera();
+});
+
+elements.viewport.addEventListener("pointerup", (event) => {
+  if (pointer?.id === event.pointerId) {
+    const moved = pointer.moved;
+    pointer = null;
+    elements.viewport.classList.remove("is-dragging");
+    saveState();
+    elements.panHint.classList.add("is-hidden");
+    if (placementType && !moved) placeBuilding(event.clientX, event.clientY);
+  }
+});
+
+elements.viewport.addEventListener("pointercancel", () => {
+  pointer = null;
+  elements.viewport.classList.remove("is-dragging");
+});
 
 document.addEventListener("click", (event) => {
-  const startButton = event.target.closest("[data-start]");
-  if (startButton) openTask(startButton.dataset.start);
+  const plot = event.target.closest("[data-plot]");
+  if (plot) handlePlot(plot.dataset.plot);
 
-  const hotspot = event.target.closest(".hotspot");
-  if (hotspot) openTask(hotspot.dataset.task);
+  const crop = event.target.closest("[data-crop]");
+  if (crop) chooseCrop(crop.dataset.crop);
 
-  const navButton = event.target.closest("[data-view]");
-  if (navButton) openDrawer(navButton.dataset.view);
+  const building = event.target.closest("[data-build]");
+  if (building) beginPlacement(building.dataset.build);
+
+  const placedBuilding = event.target.closest("[data-building-id]");
+  if (placedBuilding) {
+    const current = state.buildings.find((entry) => entry.id === placedBuilding.dataset.buildingId);
+    if (current) showToast(`${BUILDINGS[current.type].name}：${BUILDINGS[current.type].description}。`);
+  }
+
+  const duration = event.target.closest("[data-minutes]");
+  if (duration) {
+    selectedDuration = Number(duration.dataset.minutes);
+    updateDurationSelection();
+  }
+
+  const dock = event.target.closest("[data-dock]");
+  if (dock?.dataset.dock === "seeds") {
+    const empty = unlockedPlots().find((entry) => plotState(entry.id).status === "empty");
+    if (empty) openSeedDialog(empty.id);
+    else showToast("当前没有空田。成熟以后再来收获吧。");
+  }
+  if (dock?.dataset.dock === "inventory") {
+    renderInventory();
+    elements.inventoryDialog.showModal();
+  }
+  if (dock?.dataset.dock === "build") {
+    renderBuildChoices();
+    elements.buildDialog.showModal();
+  }
 });
 
-$("#startTaskButton").addEventListener("click", startTask);
-$("#resumeButton").addEventListener("click", openFocus);
-$("#activeCard").addEventListener("click", (event) => {
-  if (!event.target.closest("button")) openFocus();
+$("#focusButton").addEventListener("click", openCustomFocus);
+$("#taskButton").addEventListener("click", () => {
+  renderJournal();
+  elements.journalDialog.showModal();
 });
+$("#openProgressButton").addEventListener("click", () => {
+  renderJournal();
+  elements.journalDialog.showModal();
+});
+$("#settingsButton").addEventListener("click", () => elements.settingsDialog.showModal());
+$("#hideQuestButton").addEventListener("click", () => elements.questNote.classList.add("is-hidden"));
+elements.activeFocusChip.addEventListener("click", openFocus);
+$("#startCustomFocusButton").addEventListener("click", startSetupFocus);
 $("#leaveFocusButton").addEventListener("click", requestLeaveFocus);
 elements.focusDialog.addEventListener("cancel", (event) => {
   event.preventDefault();
@@ -710,49 +962,49 @@ $("#confirmLeaveButton").addEventListener("click", leaveFocus);
 elements.pauseDialog.addEventListener("close", () => {
   if (elements.pauseDialog.returnValue === "stay") continueFocus();
 });
-$("#abandonButton").addEventListener("click", abandonTask);
-$("#openInventoryButton").addEventListener("click", () => openDrawer("bag"));
-$("#settingsButton").addEventListener("click", () => elements.settingsDialog.showModal());
-$("#soundButton").addEventListener("click", () => {
-  state.sound = !state.sound;
-  saveState();
-  render();
-  showToast(state.sound ? "环境音已打开。" : "环境音已关闭。");
-});
-elements.demoToggle.addEventListener("change", () => {
-  if (state.activeTask) {
-    elements.demoToggle.checked = state.demoMode;
-    showToast("完成当前等待后，再切换时长模式吧。");
-    return;
-  }
-  state.demoMode = elements.demoToggle.checked;
-  saveState();
-  render();
-});
+$("#abandonFocusButton").addEventListener("click", abandonFocus);
+$("#cancelPlacementButton").addEventListener("click", cancelPlacement);
+$("#homeMarker").addEventListener("click", () => showToast("窗台边还亮着一盏小灯。这里永远欢迎你回来。"));
 $("#resetButton").addEventListener("click", () => {
-  if (!window.confirm("重新开始后，本地农场进度会被清空。确定吗？")) return;
+  if (!window.confirm("重新开始后，这个浏览器里的农场进度会被清空。确定吗？")) return;
   state = structuredClone(defaultState);
+  camera = { x: 0, y: 0 };
   saveState();
   elements.settingsDialog.close();
+  initializeCamera();
   render();
-  showToast("新的草地准备好了。");
+  showToast("一片新的草地准备好了。");
 });
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && state.activeTask?.running) {
-    state.activeTask.running = false;
+  if (document.hidden && state.activeFocus?.running) {
+    state.activeFocus.running = false;
+    stopFocusTimer();
     saveState();
-    stopTimer();
-  } else if (!document.hidden && state.activeTask && elements.focusDialog.open && !elements.pauseDialog.open) {
+  } else if (!document.hidden && state.activeFocus && elements.focusDialog.open && !elements.pauseDialog.open) {
     elements.pauseDialog.showModal();
   }
 });
 
+window.addEventListener("resize", () => {
+  clampCamera();
+  applyCamera();
+});
+
 window.addEventListener("beforeunload", () => {
-  if (state.activeTask) state.activeTask.running = false;
+  if (state.activeFocus) state.activeFocus.running = false;
   saveState();
 });
 
-if (state.activeTask) state.activeTask.running = false;
-saveState();
+if (state.activeFocus) state.activeFocus.running = false;
+updateMaturePlots();
+initializeCamera();
 render();
+worldTimer = window.setInterval(() => {
+  const changed = updateMaturePlots();
+  renderPlots();
+  renderQuest();
+  renderActiveFocus();
+  if (changed) showToast("田里有作物成熟了。");
+  refreshIcons();
+}, 1000);
