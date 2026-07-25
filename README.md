@@ -187,7 +187,7 @@ npx wrangler pages deployment list --project-name mimo-game02
 
 | 日期 | Git 提交 | 修改内容 |
 | --- | --- | --- |
-| 2026-07-25 | `待提交` | 重构为全屏可拖拽农场：加入多田块分阶段开垦、5 分钟固定教程、30–120 分钟自定义专注、播种/后台成熟/专注收获三阶段、地图内 HUD，以及自由选择建筑位置。 |
+| 2026-07-25 | `a2bd432` | 重构为全屏可拖拽农场：加入多田块分阶段开垦、5 分钟固定教程、30–120 分钟自定义专注、播种/后台成熟/专注收获三阶段、地图内 HUD，以及自由选择建筑位置。 |
 | 2026-07-25 | `af8ab1c` | 根据设计文档重新制作“慢慢农场”：加入手绘地图、专注计时、暂停、收获、资源用途、阶段解锁、小狐狸居民、商队、响应式界面和本地存档。 |
 | 2026-07-25 | `ad64a4f` | 创建自律番茄农场网页原型和第一版游戏结构。 |
 
@@ -197,9 +197,12 @@ npx wrangler pages deployment list --project-name mimo-game02
 
 | 日期 | 环境 | 分支 | Git 提交 | Cloudflare 部署 | 状态 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-07-25 | Production | `master` | `a2bd432` | <https://067f5ce7.mimo-game02.pages.dev> | 已验证 |
 | 2026-07-25 | Production | `master` | `af8ab1c` | <https://293892d0.mimo-game02.pages.dev> | 已验证 |
 
 每次部署后在表格顶部增加一行，记录 Wrangler 返回的版本地址。不要把 Cloudflare OAuth Token、API Token、GitHub Token 或其他密钥写进 README。
+
+仅修改 README 发布记录时不需要重新部署，因为 Cloudflare Pages 只发布 `public` 目录；部署记录中的 Git 提交应指向对应的游戏代码提交。
 
 ## 新记录模板
 
