@@ -3,123 +3,270 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>番茄小农场</title>
+    <meta name="theme-color" content="#dce7b4">
+    <title>慢慢农场</title>
+    <link rel="preconnect" href="https://unpkg.com">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
-    <main class="app-shell">
-      <section class="topbar" aria-label="农场状态">
-        <div>
-          <p class="eyebrow">自律番茄农场</p>
-          <h1>番茄小农场</h1>
-        </div>
-        <div class="resource-row" id="resourceRow"></div>
-      </section>
-
-      <section class="farm-layout">
-        <div class="farm-stage" aria-label="俯视角农场">
-          <div class="grass-noise"></div>
-          <div class="path path-main"></div>
-          <div class="path path-side"></div>
-          <button class="plot plot-a" data-action="field" aria-label="开垦田地"></button>
-          <button class="plot plot-b locked" data-action="tomato" aria-label="种番茄"></button>
-          <button class="hut" data-action="cabin" aria-label="修理小木屋">
-            <span class="roof"></span>
-            <span class="door"></span>
-          </button>
-          <button class="orchard locked" data-action="fox" aria-label="小狐狸请求"></button>
-          <button class="mine locked" data-action="mine" aria-label="矿场"></button>
-          <button class="bakery locked" data-action="bakery" aria-label="烘焙坊">
-            <span></span>
-          </button>
-          <button class="caravan locked" data-action="caravan" aria-label="远方商队"></button>
-          <span class="tree tree-one"></span>
-          <span class="tree tree-two"></span>
-          <span class="tree tree-three"></span>
-          <span class="rock rock-one"></span>
-          <span class="rock rock-two"></span>
-          <span class="fence fence-top"></span>
-          <span class="fence fence-right"></span>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">芽</span>
+          <div>
+            <p>专注与生活的小农场</p>
+            <h1>慢慢农场</h1>
+          </div>
         </div>
 
-        <aside class="side-panel">
-          <div class="panel-block">
-            <p class="panel-label">当前目标</p>
-            <h2 id="goalTitle">先开垦第一块田</h2>
-            <p id="goalText">一次只做一件事就很好。让这片草地慢慢变成农场。</p>
-          </div>
+        <div class="topbar-center" aria-label="农场状态">
+          <span class="day-chip"><i data-lucide="sun"></i> 晴朗的早晨</span>
+          <span class="focus-chip" id="focusCount">完成 0 次专注</span>
+        </div>
 
-          <div class="panel-block active-task" id="activeTaskPanel">
-            <p class="panel-label">等待状态</p>
-            <h2 id="activeTaskTitle">没有进行中的等待</h2>
-            <p id="activeTaskText">选一个小行动，然后把时间留给现实里的自己。</p>
-          </div>
+        <div class="top-actions">
+          <button class="icon-button" id="soundButton" type="button" aria-label="环境音" title="环境音">
+            <i data-lucide="volume-x"></i>
+          </button>
+          <button class="icon-button" id="settingsButton" type="button" aria-label="游戏设置" title="游戏设置">
+            <i data-lucide="settings-2"></i>
+          </button>
+        </div>
+      </header>
 
-          <div class="action-list" id="actionList"></div>
+      <main class="game-layout">
+        <aside class="left-panel">
+          <section class="welcome-note">
+            <div class="portrait" aria-hidden="true">芽</div>
+            <div>
+              <p class="note-kicker">今天回来啦</p>
+              <p id="welcomeCopy">风刚好吹过草地。我们继续吧。</p>
+            </div>
+          </section>
+
+          <section class="goal-card">
+            <div class="section-title">
+              <span>现在可以做</span>
+              <span class="tiny-label">一次一件</span>
+            </div>
+            <div class="action-list" id="actionList"></div>
+          </section>
+
+          <section class="active-card" id="activeCard" hidden>
+            <div class="active-icon"><i data-lucide="sprout"></i></div>
+            <div>
+              <span>正在等待</span>
+              <strong id="activeTaskName">小苗生长</strong>
+              <small id="activeTaskTime">还剩 00:30</small>
+            </div>
+            <button class="icon-button small" id="resumeButton" type="button" aria-label="继续等待" title="继续等待">
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </section>
+
+          <section class="progress-card">
+            <div class="section-title">
+              <span>农场进展</span>
+              <span id="stageLabel">初来乍到</span>
+            </div>
+            <div class="stage-track"><span id="stageProgress"></span></div>
+            <p id="nextUnlock">再完成 1 次专注，就能种下第一株番茄。</p>
+          </section>
         </aside>
-      </section>
 
-      <section class="bottom-grid">
-        <div class="inventory">
-          <div class="section-heading">
-            <h2>背包</h2>
-            <button class="ghost-button" id="resetButton">重置</button>
+        <section class="world">
+          <div class="map" id="farmMap" aria-label="俯视角农场地图">
+            <img src="./assets/farm-map-v2.png" alt="一片有田地、果园、小屋和矿洞的温柔草地农场">
+            <div class="map-wash" aria-hidden="true"></div>
+
+            <button class="hotspot field-spot" type="button" data-task="field" aria-label="第一块田">
+              <span class="spot-pulse"></span>
+              <span class="spot-label">第一块田</span>
+            </button>
+            <button class="hotspot cabin-spot" type="button" data-task="cabin" aria-label="旧木屋">
+              <span class="spot-pulse"></span>
+              <span class="spot-label">旧木屋</span>
+            </button>
+            <button class="hotspot orchard-spot" type="button" data-task="orchard" aria-label="果树园">
+              <span class="spot-pulse"></span>
+              <span class="spot-label">果树园</span>
+            </button>
+            <button class="hotspot mine-spot" type="button" data-task="mine" aria-label="矿洞">
+              <span class="spot-pulse"></span>
+              <span class="spot-label">矿洞</span>
+            </button>
+            <button class="hotspot road-spot" type="button" data-task="caravan" aria-label="远方道路">
+              <span class="spot-pulse"></span>
+              <span class="spot-label">远方道路</span>
+            </button>
+
+            <div class="map-caption">
+              <i data-lucide="map-pin"></i>
+              <span>风铃草原</span>
+            </div>
+
+            <div class="map-tip" id="mapTip">
+              <i data-lucide="mouse-pointer-2"></i>
+              点击发光的地点，开始一段专注
+            </div>
           </div>
-          <div class="inventory-grid" id="inventoryGrid"></div>
-        </div>
+        </section>
 
-        <div class="story">
-          <div class="section-heading">
-            <h2>农场来信</h2>
-          </div>
-          <div id="storyLog" class="story-log"></div>
-        </div>
-      </section>
-    </main>
+        <aside class="right-panel">
+          <section class="resources">
+            <div class="section-title">
+              <span>小背包</span>
+              <button class="text-button" id="openInventoryButton" type="button">查看全部</button>
+            </div>
+            <div class="resource-grid" id="resourceGrid"></div>
+          </section>
 
-    <dialog id="confirmDialog" class="soft-dialog">
+          <section class="letter-card" id="letterCard">
+            <div class="letter-pin" aria-hidden="true"></div>
+            <p class="letter-from">农场手记</p>
+            <p id="storyCopy">先开垦一块小田吧。土地会记得你为生活认真花过的时间。</p>
+            <span id="storyDate">第一天</span>
+          </section>
+
+          <section class="residents">
+            <div class="section-title">
+              <span>来访的朋友</span>
+              <span id="residentCount">0 / 1</span>
+            </div>
+            <div id="residentList" class="resident-list"></div>
+          </section>
+        </aside>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主要页面">
+        <button class="nav-button is-active" type="button" data-view="farm">
+          <i data-lucide="house"></i><span>农场</span>
+        </button>
+        <button class="nav-button" type="button" data-view="build">
+          <i data-lucide="hammer"></i><span>建设</span>
+        </button>
+        <button class="nav-button" type="button" data-view="friends">
+          <i data-lucide="heart"></i><span>朋友</span>
+        </button>
+        <button class="nav-button" type="button" data-view="bag">
+          <i data-lucide="backpack"></i><span>背包</span>
+        </button>
+      </nav>
+    </div>
+
+    <dialog class="task-dialog" id="taskDialog">
       <form method="dialog">
-        <p class="panel-label">开始等待</p>
-        <h2 id="confirmTitle"></h2>
-        <p id="confirmText"></p>
+        <button class="dialog-close icon-button" value="cancel" aria-label="关闭" title="关闭">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="dialog-illustration" id="taskIllustration">
+          <span class="mini-sprout"></span>
+        </div>
+        <p class="dialog-kicker">下一件小事</p>
+        <h2 id="taskTitle">开垦第一块田</h2>
+        <p class="dialog-copy" id="taskDescription"></p>
+        <div class="task-facts">
+          <div><i data-lucide="clock-3"></i><span>专注时间</span><strong id="taskDuration"></strong></div>
+          <div><i data-lucide="gift"></i><span>可能收获</span><strong id="taskRewards"></strong></div>
+        </div>
+        <label class="reality-label" for="realityInput">这段时间，你想在现实里做什么？</label>
+        <input id="realityInput" maxlength="40" placeholder="例如：读一章书、整理桌面">
+        <p class="cost-line" id="taskCost"></p>
         <div class="dialog-actions">
-          <button value="cancel" class="ghost-button">先不做</button>
-          <button value="start" class="primary-button">开始等待</button>
+          <button class="ghost-button" value="cancel">先不做</button>
+          <button class="primary-button" id="startTaskButton" value="default" type="button">
+            <i data-lucide="sprout"></i> 开始等待
+          </button>
         </div>
       </form>
     </dialog>
 
-    <dialog id="waitDialog" class="wait-dialog">
-      <div class="wait-scene" id="waitScene">
-        <div class="seedling">
-          <span></span>
+    <dialog class="focus-dialog" id="focusDialog">
+      <div class="focus-scene">
+        <div class="sky-glow"></div>
+        <div class="focus-land" id="focusLand">
+          <span class="focus-plant"><i></i><b></b></span>
+          <span class="focus-soil"></span>
         </div>
+        <button class="focus-close icon-button" id="leaveFocusButton" type="button" aria-label="暂时离开" title="暂时离开">
+          <i data-lucide="minimize-2"></i>
+        </button>
       </div>
-      <p class="panel-label">正在等待</p>
-      <h2 id="waitTitle"></h2>
-      <p id="waitHint"></p>
-      <div class="progress-shell">
-        <div class="progress-bar" id="progressBar"></div>
-      </div>
-      <p class="time-left" id="timeLeft"></p>
-      <div class="dialog-actions">
-        <button id="pauseButton" class="ghost-button">暂时离开</button>
-        <button id="stayButton" class="primary-button">继续等待</button>
+      <div class="focus-content">
+        <p class="dialog-kicker">世界正在慢慢向前</p>
+        <h2 id="focusTitle">小田正在松土</h2>
+        <p id="focusReality" class="reality-task"></p>
+        <div class="timer" id="timer">00:30</div>
+        <div class="focus-progress" aria-label="任务进度">
+          <span id="focusProgress"></span>
+        </div>
+        <p id="focusGuide">等待的时候，顺便去做一件现实里的小事吧。</p>
+        <div class="focus-footer">
+          <span><i data-lucide="pause"></i> 离开这个页面，农场会安心等你</span>
+          <button class="text-button danger" id="abandonButton" type="button">放下这件事</button>
+        </div>
       </div>
     </dialog>
 
-    <dialog id="harvestDialog" class="soft-dialog">
+    <dialog class="pause-dialog" id="pauseDialog">
       <form method="dialog">
-        <p class="panel-label">等待完成</p>
-        <h2 id="harvestTitle"></h2>
-        <div id="harvestItems" class="harvest-items"></div>
-        <p id="harvestText"></p>
+        <div class="pause-mark"><i data-lucide="leaf"></i></div>
+        <h2>世界先暂停一下</h2>
+        <p>离开后，正在做的事会停在这里。没有东西会枯萎，回来以后继续就好。</p>
         <div class="dialog-actions">
-          <button value="ok" class="primary-button">回到农场</button>
+          <button class="ghost-button" value="leave" id="confirmLeaveButton">暂时离开</button>
+          <button class="primary-button" value="stay">继续等待</button>
         </div>
       </form>
     </dialog>
 
+    <dialog class="harvest-dialog" id="harvestDialog">
+      <form method="dialog">
+        <div class="harvest-rays" aria-hidden="true"></div>
+        <p class="dialog-kicker">这次等待有了结果</p>
+        <h2 id="harvestTitle">小苗长高了</h2>
+        <p class="dialog-copy" id="harvestCopy"></p>
+        <div class="harvest-list" id="harvestList"></div>
+        <div class="unlock-note" id="unlockNote" hidden></div>
+        <button class="primary-button wide" value="done">收进背包</button>
+      </form>
+    </dialog>
+
+    <dialog class="drawer-dialog" id="drawerDialog">
+      <form method="dialog">
+        <div class="drawer-head">
+          <div>
+            <p class="dialog-kicker" id="drawerKicker">农场生活</p>
+            <h2 id="drawerTitle">小背包</h2>
+          </div>
+          <button class="icon-button" value="close" aria-label="关闭" title="关闭"><i data-lucide="x"></i></button>
+        </div>
+        <div id="drawerContent"></div>
+      </form>
+    </dialog>
+
+    <dialog class="settings-dialog" id="settingsDialog">
+      <form method="dialog">
+        <div class="drawer-head">
+          <div>
+            <p class="dialog-kicker">游戏设置</p>
+            <h2>按自己的节奏来</h2>
+          </div>
+          <button class="icon-button" value="close" aria-label="关闭" title="关闭"><i data-lucide="x"></i></button>
+        </div>
+        <label class="setting-row">
+          <span><strong>演示时长</strong><small>把 30 分钟缩短为 30 秒，方便试玩</small></span>
+          <input type="checkbox" id="demoToggle">
+        </label>
+        <button class="reset-save-button" id="resetButton" type="button">
+          <i data-lucide="rotate-ccw"></i> 重新开始这座农场
+        </button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

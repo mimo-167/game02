@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "npx wrangler pages dev public",
-    "deploy": "npx wrangler pages deploy public --project-name tomato-farm-game"
+    "deploy": "npx wrangler pages deploy public --project-name mimo-game02 --branch master"
   },
   "devDependencies": {
     "wrangler": "^4.114.0"
