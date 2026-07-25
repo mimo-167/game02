@@ -126,35 +126,24 @@ svg {
 .farm-plot {
   position: absolute;
   display: grid;
-  width: 190px;
-  height: 132px;
+  width: 210px;
+  height: 150px;
   place-items: center;
   padding: 0;
-  border: 5px solid rgba(115, 77, 47, 0.62);
-  border-radius: 7px;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 23px, rgba(244, 213, 151, 0.13) 24px 27px),
-    repeating-linear-gradient(0deg, rgba(82, 49, 31, 0.12) 0 2px, transparent 3px 25px),
-    var(--soil-light);
-  box-shadow:
-    inset 0 0 0 5px rgba(73, 45, 30, 0.12),
-    0 11px 19px rgba(51, 57, 32, 0.2);
+  border: 0;
+  background: transparent;
   cursor: pointer;
   pointer-events: auto;
-  transform: rotate(-1deg);
-}
-
-.farm-plot:nth-child(even) {
-  transform: rotate(1deg);
+  transition: filter 180ms ease, transform 180ms ease;
 }
 
 .farm-plot:hover {
   filter: brightness(1.06);
+  transform: translateY(-2px);
 }
 
 .farm-plot.is-empty {
-  border-style: dashed;
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .farm-plot.is-tutorial-locked {
@@ -162,7 +151,21 @@ svg {
   opacity: 0.62;
 }
 
+.plot-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 6px rgba(61, 57, 32, 0.16));
+  pointer-events: none;
+  user-select: none;
+}
+
 .plot-plus {
+  position: relative;
+  z-index: 2;
   display: grid;
   width: 40px;
   height: 40px;
@@ -175,7 +178,8 @@ svg {
 
 .farm-plot > small {
   position: absolute;
-  bottom: 12px;
+  z-index: 2;
+  bottom: 18px;
   padding: 4px 8px;
   border-radius: 5px;
   background: rgba(255, 249, 232, 0.84);
@@ -184,98 +188,27 @@ svg {
   font-weight: 700;
 }
 
-.crop {
+.crop-art {
   position: absolute;
-  inset: 12px;
-  overflow: hidden;
-  border-radius: 5px;
-  background:
-    radial-gradient(ellipse at 14% 35%, #668348 0 8px, transparent 9px),
-    radial-gradient(ellipse at 33% 68%, #739250 0 9px, transparent 10px),
-    radial-gradient(ellipse at 52% 31%, #607e43 0 8px, transparent 9px),
-    radial-gradient(ellipse at 72% 64%, #789956 0 9px, transparent 10px),
-    radial-gradient(ellipse at 88% 34%, #67874b 0 8px, transparent 9px);
+  inset: 8px 14px 18px;
+  z-index: 1;
+  width: calc(100% - 28px);
+  height: calc(100% - 26px);
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
   animation: crop-breathe 3.4s ease-in-out infinite;
 }
 
-.crop::before,
-.crop::after,
-.crop i,
-.crop b,
-.crop em {
-  position: absolute;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  content: "";
+.farm-plot.is-growing .crop-art {
+  opacity: 0.78;
+  transform-origin: center bottom;
+  animation-name: crop-growing;
 }
 
-.crop::before {
-  top: 25px;
-  left: 22px;
-}
-
-.crop::after {
-  right: 24px;
-  bottom: 23px;
-}
-
-.crop i {
-  top: 48px;
-  left: 68px;
-}
-
-.crop b {
-  top: 18px;
-  right: 62px;
-}
-
-.crop em {
-  bottom: 15px;
-  left: 112px;
-}
-
-.crop-radish::before,
-.crop-radish::after,
-.crop-radish i,
-.crop-radish b,
-.crop-radish em {
-  border: 4px solid #a4b079;
-  background: #eee8d5;
-}
-
-.crop-tomato::before,
-.crop-tomato::after,
-.crop-tomato i,
-.crop-tomato b,
-.crop-tomato em {
-  border: 3px solid #678348;
-  background: #ca5d45;
-}
-
-.crop-wheat {
-  background:
-    repeating-linear-gradient(83deg, transparent 0 13px, #d1a34f 14px 17px, transparent 18px 28px),
-    repeating-linear-gradient(97deg, transparent 0 18px, #e0ba62 19px 22px, transparent 23px 34px);
-}
-
-.crop-wheat::before,
-.crop-wheat::after,
-.crop-wheat i,
-.crop-wheat b,
-.crop-wheat em {
-  width: 9px;
-  height: 20px;
-  border-radius: 50%;
-  background: #e7c46d;
-}
-
-.crop.is-ready {
+.crop-art.is-ready {
   filter: saturate(1.08) brightness(1.08);
-}
-
-.crop.is-ready::selection {
-  background: transparent;
 }
 
 .crop-timer {
@@ -1692,6 +1625,17 @@ dialog::backdrop {
 
   50% {
     transform: scale(1.02);
+  }
+}
+
+@keyframes crop-growing {
+  0%,
+  100% {
+    transform: translateY(8px) scale(0.74);
+  }
+
+  50% {
+    transform: translateY(6px) scale(0.78);
   }
 }
 

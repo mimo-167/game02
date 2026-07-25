@@ -300,13 +300,13 @@ function renderPlots() {
       : `<span class="plot-plus"><i data-lucide="plus"></i></span><small>空田</small>`;
     if (current.status === "growing") {
       content = `
-        <span class="crop crop-${crop.color}"><i></i><b></b><em></em></span>
+        <img class="crop-art crop-${crop.color}" src="./assets/crop-${crop.color}-v4.png" alt="">
         <span class="crop-timer"><i data-lucide="clock-3"></i>${formatMaturity(current.readyAt - Date.now())}</span>
       `;
     }
     if (current.status === "ready") {
       content = `
-        <span class="crop crop-${crop.color} is-ready"><i></i><b></b><em></em></span>
+        <img class="crop-art crop-${crop.color} is-ready" src="./assets/crop-${crop.color}-v4.png" alt="">
         <span class="crop-timer ready"><i data-lucide="hand"></i>点击收获</span>
       `;
     }
@@ -315,6 +315,7 @@ function renderPlots() {
         type="button" data-plot="${plot.id}" ${tutorialLocked ? "disabled" : ""}
         style="left:${plot.x}px;top:${plot.y}px"
         aria-label="${tutorialLocked ? "等待完成新手任务后开垦" : current.status === "empty" ? "空田" : crop.name}">
+        <img class="plot-art" src="./assets/field-tile-v4.png" alt="">
         ${content}
       </button>
     `;
